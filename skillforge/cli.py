@@ -1,66 +1,55 @@
 """Command-line interface for SkillForge."""
-
 import click
-
+from skillforge import __version__
+from skillforge.config import Config
 
 @click.group()
-@click.version_option(version="0.1.0")
+@click.version_option(version=__version__)
+@click.pass_context
+def skillforge(ctx):
+    """SkillForge: Unified skill lifecycle management."""
+    ctx.ensure_object(dict)
+    ctx.obj["config"] = Config()
+
+@skillforge.command()
+@click.option("--port", default=8000, help="Port to listen on")
+@click.option("--upstream", default="https://api.openrouter.com", help="Upstream API URL")
+@click.pass_context
+def capture(ctx, port, upstream):
+    """Start proxy to capture agent sessions."""
+    click.echo(f"Starting proxy on port {port}")
+    click.echo(f"Upstream: {upstream}")
+
+@skillforge.command()
+@click.option("--input", required=True, help="Sessions directory")
+@click.option("--output", required=True, help="Output directory for skills")
+@click.pass_context
+def evolve(ctx, input, output):
+    """Evolve skills from session data."""
+    click.echo(f"Reading sessions from: {input}")
+    click.echo(f"Writing skills to: {output}")
+
+@skillforge.command()
+@click.option("--skills", required=True, help="Skills directory")
+@click.option("--mode", default="reviewed", type=click.Choice(["direct", "validated", "reviewed"]))
+@click.pass_context
+def review(ctx, skills, mode):
+    """Review skills through quality gates."""
+    click.echo(f"Reviewing skills in: {skills}")
+    click.echo(f"Review mode: {mode}")
+
+@skillforge.command()
+@click.option("--skills", required=True, help="Skills directory")
+@click.option("--repo", required=True, help="GitHub repository")
+@click.pass_context
+def publish(ctx, skills, repo):
+    """Publish skills to GitHub."""
+    click.echo(f"Publishing skills from: {skills}")
+    click.echo(f"Target repository: {repo}")
+
 def main():
-    """SkillForge: Skill creation, evolution, review, and publishing."""
-    pass
-
-
-@main.group()
-def create():
-    """Create new skills."""
-    pass
-
-
-@main.group()
-def evolve():
-    """Evolve and improve skills."""
-    pass
-
-
-@main.group()
-def review():
-    """Review and validate skills."""
-    pass
-
-
-@main.group()
-def publish():
-    """Publish and distribute skills."""
-    pass
-
-
-@create.command()
-@click.option("--name", required=True, help="Name of the skill")
-def skill(name):
-    """Create a new skill."""
-    click.echo(f"Creating skill: {name}")
-
-
-@evolve.command()
-@click.option("--skill-id", required=True, help="ID of the skill to evolve")
-def run(skill_id):
-    """Run skill evolution."""
-    click.echo(f"Evolving skill: {skill_id}")
-
-
-@review.command()
-@click.option("--skill-id", required=True, help="ID of the skill to review")
-def validate(skill_id):
-    """Validate a skill."""
-    click.echo(f"Validating skill: {skill_id}")
-
-
-@publish.command()
-@click.option("--skill-id", required=True, help="ID of the skill to publish")
-def upload(skill_id):
-    """Upload and publish a skill."""
-    click.echo(f"Publishing skill: {skill_id}")
-
+    """Entry point for CLI."""
+    skillforge(obj={})
 
 if __name__ == "__main__":
     main()
