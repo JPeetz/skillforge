@@ -1,38 +1,24 @@
-"""Base storage provider abstraction."""
-
+"""Abstract storage backend interface."""
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Optional
+from typing import List
 
-
-class StorageProvider(ABC):
-    """Abstract base class for storage providers."""
-
+class StorageBackend(ABC):
     @abstractmethod
-    def connect(self) -> None:
-        """Connect to the storage backend."""
+    def write(self, path: str, content: str) -> None:
         pass
-
+    
     @abstractmethod
-    def disconnect(self) -> None:
-        """Disconnect from the storage backend."""
+    def read(self, path: str) -> str:
         pass
-
+    
     @abstractmethod
-    def store(self, key: str, data: Dict[str, Any]) -> None:
-        """Store data with a given key."""
+    def list(self, prefix: str) -> List[str]:
         pass
-
+    
     @abstractmethod
-    def retrieve(self, key: str) -> Optional[Dict[str, Any]]:
-        """Retrieve data by key."""
+    def delete(self, path: str) -> None:
         pass
-
+    
     @abstractmethod
-    def list_keys(self, prefix: str = "") -> list[str]:
-        """List all keys matching an optional prefix."""
-        pass
-
-    @abstractmethod
-    def delete(self, key: str) -> None:
-        """Delete data by key."""
+    def exists(self, path: str) -> bool:
         pass
