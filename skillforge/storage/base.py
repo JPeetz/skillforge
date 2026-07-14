@@ -1,31 +1,38 @@
-# skillforge/storage/base.py
+"""Base storage provider abstraction."""
+
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
-class StorageBackend(ABC):
-    """Abstract base for storage implementations."""
+
+class StorageProvider(ABC):
+    """Abstract base class for storage providers."""
 
     @abstractmethod
-    def write(self, bucket: str, key: str, data: Any) -> None:
-        """Write data to storage."""
+    def connect(self) -> None:
+        """Connect to the storage backend."""
         pass
 
     @abstractmethod
-    def read(self, bucket: str, key: str) -> Any:
-        """Read data from storage."""
+    def disconnect(self) -> None:
+        """Disconnect from the storage backend."""
         pass
 
     @abstractmethod
-    def list(self, bucket: str) -> List[str]:
-        """List all keys in a bucket."""
+    def store(self, key: str, data: Dict[str, Any]) -> None:
+        """Store data with a given key."""
         pass
 
     @abstractmethod
-    def exists(self, bucket: str, key: str) -> bool:
-        """Check if object exists."""
+    def retrieve(self, key: str) -> Optional[Dict[str, Any]]:
+        """Retrieve data by key."""
         pass
 
     @abstractmethod
-    def delete(self, bucket: str, key: str) -> None:
-        """Delete object from storage."""
+    def list_keys(self, prefix: str = "") -> list[str]:
+        """List all keys matching an optional prefix."""
+        pass
+
+    @abstractmethod
+    def delete(self, key: str) -> None:
+        """Delete data by key."""
         pass

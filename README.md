@@ -1,43 +1,87 @@
 # SkillForge
 
-Skill lifecycle management platform combining SkillClaw (capture/evolution) with Skill Foundry (quality gate/publishing).
+A framework for creating, evolving, reviewing, and publishing reusable AI agent skills.
 
-## Features
+## Overview
 
-- **Capture Layer** — Intercept and record agent-LLM interactions via proxy
-- **Evolve Engine** — Auto-generate skill proposals from session data
-- **Quality Gate** — 10-dimension evaluation with adversarial review
-- **Publish Layer** — GitHub operations with SEO/GEO optimization
+SkillForge provides a comprehensive system for managing the full lifecycle of reusable skills that can be integrated into AI agent systems. From initial skill capture through evolution, review, and publication, SkillForge streamlines the process of building and maintaining a skill library.
 
-## Installation
+### Key Features
+
+- **Skill Capture**: Define and structure new skills with clear specifications
+- **Evolution**: Automatically improve and refine skills over time
+- **Review**: Collaborative review and validation of skills
+- **Publishing**: Distribute skills to various storage backends (S3, OSS, local)
+- **Storage Abstraction**: Unified interface for multiple storage providers
+
+## Quick Start
+
+### Installation
 
 ```bash
 pip install skillforge
 ```
 
-## Quick Start
+### Basic Usage
 
-```bash
-# Initialize config
-skillforge config init
+```python
+from skillforge import SkillForge
 
-# Start capturing sessions
-skillforge capture start --proxy-port 8000
+# Initialize the system
+forge = SkillForge()
 
-# Evolve skills from sessions
-skillforge evolve pipeline
+# Create a new skill
+skill = forge.capture.create_skill(
+    name="my-skill",
+    description="A custom skill",
+    executor="python"
+)
 
-# Review proposals
-skillforge review list
+# Evolve the skill
+evolved = forge.evolve.improve(skill)
 
-# Publish approved skills
-skillforge publish github
+# Review the skill
+review = forge.review.validate(evolved)
+
+# Publish the skill
+forge.publish.upload(review)
 ```
 
-## Architecture
+### Command Line Interface
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed system design.
+```bash
+# Create a new skill
+skillforge create skill --name my-skill
+
+# Evolve an existing skill
+skillforge evolve run --skill-id my-skill
+
+# Review a skill
+skillforge review validate --skill-id my-skill
+
+# Publish a skill
+skillforge publish upload --skill-id my-skill
+```
+
+## Project Structure
+
+- **skillforge/capture**: Skill definition and capture
+- **skillforge/evolve**: Skill evolution and improvement engines
+- **skillforge/review**: Skill validation and review
+- **skillforge/publish**: Skill distribution and publishing
+- **skillforge/storage**: Storage backend abstraction
+- **tests/**: Test suite
+- **docs/**: Documentation
+
+## Requirements
+
+- Python 3.10+
+- See `pyproject.toml` for full dependency list
 
 ## License
 
-MIT - See LICENSE file
+MIT License - see LICENSE file for details
+
+## Contributing
+
+Contributions are welcome! Please see CONTRIBUTING.md for guidelines.
