@@ -1,27 +1,15 @@
 [build-system]
-requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+requires = ["setuptools>=65", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "skillforge"
 version = "0.1.0"
-description = "A skill forge system for creating, evolving, reviewing, and publishing reusable skills"
+description = "Unified skill lifecycle management platform combining SkillClaw capture/evolution with Skill Foundry quality gates and GitHub publishing"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [
-    {name = "SkillForge Team", email = "team@skillforge.dev"}
-]
-keywords = ["skills", "agents", "evolution", "publishing"]
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-]
+authors = [{name = "AgentForge Community", email = "skills@agentforge.dev"}]
 
 dependencies = [
     "pyyaml>=6.0",
@@ -31,43 +19,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=7.4.0",
-    "coverage>=7.0",
-    "black>=23.0",
-    "ruff>=0.1.0",
-    "mypy>=1.0",
-]
-s3 = [
-    "boto3>=1.26.0",
-]
-oss = [
-    "oss2>=2.18.0",
-]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "black>=23.9", "ruff>=0.1"]
+s3 = ["boto3>=1.28"]
+oss = ["oss2>=2.18"]
 
 [project.scripts]
 skillforge = "skillforge.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["skillforge*"]
-
-[tool.black]
-line-length = 100
-target-version = ["py310"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py310"
-select = ["E", "F", "W", "I"]
-
-[tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false
-disallow_incomplete_defs = false
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "--verbose --cov=skillforge --cov-report=html --cov-report=term-missing"
+[tool.setuptools]
+packages = ["skillforge"]
