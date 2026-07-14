@@ -1,55 +1,144 @@
 """Command-line interface for SkillForge."""
+import os
+from pathlib import Path
 import click
-from skillforge import __version__
 from skillforge.config import Config
+from skillforge.storage.local import LocalStorage
+from skillforge.capture.session_store import SessionStore
+from skillforge.evolve.skill_manager import SkillManager
+from skillforge.review.validate import SkillValidator
+
 
 @click.group()
-@click.version_option(version=__version__)
-@click.pass_context
-def skillforge(ctx):
-    """SkillForge: Unified skill lifecycle management."""
-    ctx.ensure_object(dict)
-    ctx.obj["config"] = Config()
+@click.version_option()
+def cli():
+    """SkillForge — Skill lifecycle management platform."""
+    pass
 
-@skillforge.command()
-@click.option("--port", default=8000, help="Port to listen on")
-@click.option("--upstream", default="https://api.openrouter.com", help="Upstream API URL")
-@click.pass_context
-def capture(ctx, port, upstream):
-    """Start proxy to capture agent sessions."""
-    click.echo(f"Starting proxy on port {port}")
-    click.echo(f"Upstream: {upstream}")
 
-@skillforge.command()
-@click.option("--input", required=True, help="Sessions directory")
-@click.option("--output", required=True, help="Output directory for skills")
-@click.pass_context
-def evolve(ctx, input, output):
-    """Evolve skills from session data."""
-    click.echo(f"Reading sessions from: {input}")
-    click.echo(f"Writing skills to: {output}")
+@cli.group()
+def config():
+    """Configuration management."""
+    pass
 
-@skillforge.command()
-@click.option("--skills", required=True, help="Skills directory")
-@click.option("--mode", default="reviewed", type=click.Choice(["direct", "validated", "reviewed"]))
-@click.pass_context
-def review(ctx, skills, mode):
-    """Review skills through quality gates."""
-    click.echo(f"Reviewing skills in: {skills}")
-    click.echo(f"Review mode: {mode}")
 
-@skillforge.command()
-@click.option("--skills", required=True, help="Skills directory")
-@click.option("--repo", required=True, help="GitHub repository")
-@click.pass_context
-def publish(ctx, skills, repo):
-    """Publish skills to GitHub."""
-    click.echo(f"Publishing skills from: {skills}")
-    click.echo(f"Target repository: {repo}")
+@config.command()
+def init():
+    """Initialize SkillForge configuration."""
+    import yaml
+    config_dir = Path.home() / ".skillforge"
+    config_dir.mkdir(exist_ok=True)
+
+    config_file = config_dir / "config.yaml"
+    if config_file.exists():
+        click.echo(f"Config already exists: {config_file}")
+        return
+
+    cfg = Config()
+    with open(config_file, 'w') as f:
+        yaml.dump(cfg.to_dict(), f)
+    click.echo(f"Config initialized: {config_file}")
+
+
+@cli.group()
+def capture():
+    """Session capture operations."""
+    pass
+
+
+@capture.command()
+@click.option("--agent-id", default="default", help="Agent ID")
+@click.option("--storage-path", default=None, help="Storage path")
+def session(agent_id, storage_path):
+    """Create new session."""
+    import uuid
+    if storage_path is None:
+        storage_path = str(Path.home() / ".skillforge" / "storage")
+
+    store = SessionStore(storage_path)
+    session_id = f"sess_{uuid.uuid4().hex[:8]}"
+    store.start_session(session_id)
+
+    click.echo(f"Session created: {session_id}")
+
+
+@cli.group()
+def evolve():
+    """Evolution engine operations."""
+    pass
+
+
+@evolve.command()
+@click.option("--skill-dir", default=None, help="Skill directory")
+def list_skills(skill_dir):
+    """List available skills."""
+    if skill_dir is None:
+        skill_dir = str(Path.home() / ".skillforge" / "skills")
+
+    manager = SkillManager(skill_dir)
+    skills = manager.list_skills()
+
+    click.echo(f"Found {len(skills)} skills:")
+    for skill in skills:
+        click.echo(f"  - {skill}")
+
+
+@cli.group()
+def review():
+    """Quality gate operations."""
+    pass
+
+
+@review.command()
+@click.argument("skill_file")
+def validate(skill_file):
+    """Validate skill file."""
+    import yaml
+
+    content = Path(skill_file).read_text()
+
+    # Parse YAML frontmatter
+    if content.startswith("---"):
+        parts = content.split("---", 2)
+        if len(parts) >= 3:
+            metadata = yaml.safe_load(parts[1]) or {}
+            body = parts[2].strip()
+        else:
+            click.echo("Validation failed: Invalid frontmatter")
+            return
+    else:
+        click.echo("Validation failed: No frontmatter found")
+        return
+
+    skill = metadata.copy()
+    skill["body"] = body
+    validator = SkillValidator()
+    errors = validator.validate(skill)
+
+    if errors:
+        click.echo(f"Validation failed:")
+        for error in errors:
+            click.echo(f"  - {error}")
+    else:
+        click.echo("Validation passed ✓")
+
+
+@cli.group()
+def publish():
+    """Publishing operations."""
+    pass
+
+
+@publish.command()
+def status():
+    """Show publish status."""
+    click.echo("Publish status: Not yet implemented")
+
 
 def main():
     """Entry point for CLI."""
-    skillforge(obj={})
+    cli()
+
 
 if __name__ == "__main__":
     main()
