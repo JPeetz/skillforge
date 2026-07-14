@@ -1,124 +1,54 @@
-"""SkillManager for loading, parsing, and managing SKILL.md files."""
-
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+"""Skill loading, creation, and management."""
 import yaml
-
+from pathlib import Path
+from typing import Dict, List, Any
 
 class SkillManager:
-    """Loads, parses, and manages SKILL.md files."""
-
-    def __init__(self, skill_directory: str):
-        """Initialize with skill directory path.
-
-        Args:
-            skill_directory: Path to directory containing SKILL.md files.
-        """
-        self.skill_dir = Path(skill_directory)
-        self.skill_dir.mkdir(parents=True, exist_ok=True)
-
-    def load_skill(self, skill_name: str) -> Dict[str, Any]:
-        """Load a skill from SKILL.md file.
-
-        Args:
-            skill_name: Name of the skill (without .md extension).
-
-        Returns:
-            Dictionary with name, metadata, body, and file path.
-
-        Raises:
-            FileNotFoundError: If skill file does not exist.
-        """
-        skill_file = self.skill_dir / f"{skill_name}.md"
-        if not skill_file.exists():
-            raise FileNotFoundError(f"Skill file not found: {skill_file}")
-
-        content = skill_file.read_text(encoding="utf-8")
-        metadata, body = self._parse_skill_file(content)
-
-        return {
-            "name": skill_name,
-            "metadata": metadata,
-            "body": body,
-            "file": str(skill_file),
+    def __init__(self, skills_dir: str):
+        self.skills_dir = Path(skills_dir)
+        self.skills_dir.mkdir(parents=True, exist_ok=True)
+    
+    def create_skill(self, skill: Dict[str, Any]) -> None:
+        name = skill["name"]
+        skill_path = self.skills_dir / f"{name}.md"
+        
+        metadata = {
+            "name": skill.get("name"),
+            "description": skill.get("description", ""),
+            "version": skill.get("version", "1.0.0"),
         }
-
+        
+        if "category" in skill:
+            metadata["category"] = skill["category"]
+        if "tags" in skill:
+            metadata["tags"] = skill["tags"]
+        
+        front_matter = yaml.dump(metadata, default_flow_style=False)
+        body = skill.get("body", "")
+        content = f"---\n{front_matter}---\n\n{body}"
+        skill_path.write_text(content)
+    
+    def load_skill(self, skill_name: str) -> Dict[str, Any]:
+        skill_path = self.skills_dir / f"{skill_name}.md"
+        if not skill_path.exists():
+            raise FileNotFoundError(f"Skill not found: {skill_name}")
+        
+        content = skill_path.read_text()
+        if content.startswith("---"):
+            parts = content.split("---", 2)
+            if len(parts) >= 3:
+                metadata = yaml.safe_load(parts[1]) or {}
+                metadata["body"] = parts[2].strip()
+                return metadata
+        return {"name": skill_name, "body": content}
+    
     def list_skills(self) -> List[str]:
-        """List all available skills.
-
-        Returns:
-            List of skill names (without .md extension).
-        """
-        return sorted([f.stem for f in self.skill_dir.glob("*.md")])
-
-    def _parse_skill_file(self, content: str) -> Tuple[Dict[str, Any], str]:
-        """Parse SKILL.md frontmatter and body.
-
-        Expects format:
-        ---
-        key: value
-        ---
-
-        # Body content
-
-        Args:
-            content: File content string.
-
-        Returns:
-            Tuple of (metadata dict, body string).
-        """
-        if not content.startswith("---"):
-            return {}, content
-
-        # Find closing ---
-        lines = content.split("\n")
-        closing_idx = None
-        for i in range(1, len(lines)):
-            if lines[i].strip() == "---":
-                closing_idx = i
-                break
-
-        if closing_idx is None:
-            return {}, content
-
-        # Parse frontmatter
-        frontmatter_str = "\n".join(lines[1:closing_idx])
-        metadata = yaml.safe_load(frontmatter_str) or {}
-
-        # Extract body
-        body = "\n".join(lines[closing_idx + 1 :]).strip()
-
-        return metadata, body
-
-    def create_skill(self, name: str, metadata: Dict[str, Any], body: str) -> str:
-        """Create new SKILL.md file.
-
-        Args:
-            name: Name of the skill.
-            metadata: Dictionary of frontmatter metadata.
-            body: Markdown body content.
-
-        Returns:
-            Path to created skill file.
-        """
-        skill_file = self.skill_dir / f"{name}.md"
-
-        # Build frontmatter
-        frontmatter = yaml.dump(metadata, default_flow_style=False, sort_keys=False)
-        content = f"---\n{frontmatter}---\n\n{body}"
-
-        skill_file.write_text(content, encoding="utf-8")
-        return str(skill_file)
-
-    def update_skill(self, name: str, metadata: Dict[str, Any], body: str) -> str:
-        """Update existing SKILL.md file.
-
-        Args:
-            name: Name of the skill.
-            metadata: Dictionary of updated frontmatter metadata.
-            body: Updated markdown body content.
-
-        Returns:
-            Path to updated skill file.
-        """
-        return self.create_skill(name, metadata, body)
+        return sorted([p.stem for p in self.skills_dir.glob("*.md")])
+    
+    def update_skill(self, skill_name: str, updates: Dict[str, Any]) -> None:
+        skill = self.load_skill(skill_name)
+        skill.update(updates)
+        self.create_skill(skill)
+    
+    def delete_skill(self, skill_name: str) -> None:
+        (self.skills_dir / f"{skill_name}.md").unlink(missing_ok=True)
