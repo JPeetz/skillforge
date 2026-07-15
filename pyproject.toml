@@ -26,5 +26,5 @@ oss = ["oss2>=2.18"]
 [project.scripts]
 skillforge = "skillforge.cli:main"
 
-[tool.setuptools]
-packages = ["skillforge"]
+[tool.setuptools.packages.find]
+include = ["skillforge*"]

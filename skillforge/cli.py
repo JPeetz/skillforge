@@ -55,11 +55,11 @@ def session(agent_id, storage_path):
     if storage_path is None:
         storage_path = str(Path.home() / ".skillforge" / "storage")
 
-    store = SessionStore(storage_path)
-    session_id = f"sess_{uuid.uuid4().hex[:8]}"
-    store.start_session(session_id)
+    storage = LocalStorage(storage_path)
+    store = SessionStore(storage)
+    session = store.create_session(agent_id)
 
-    click.echo(f"Session created: {session_id}")
+    click.echo(f"Session created: {session['session_id']}")
 
 
 @cli.group()
@@ -110,8 +110,7 @@ def validate(skill_file):
         click.echo("Validation failed: No frontmatter found")
         return
 
-    skill = metadata.copy()
-    skill["body"] = body
+    skill = {"metadata": metadata, "body": body}
     validator = SkillValidator()
     errors = validator.validate(skill)
 

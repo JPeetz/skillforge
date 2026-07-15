@@ -3,16 +3,25 @@ from typing import Dict, Any
 from datetime import datetime
 
 class ReadmeGenerator:
+    def _get(self, skill: Dict[str, Any], key: str, default: Any = "") -> Any:
+        """Get a field from skill, checking both nested metadata and flat formats."""
+        if key in skill:
+            return skill[key]
+        metadata = skill.get("metadata", {})
+        if isinstance(metadata, dict) and key in metadata:
+            return metadata[key]
+        return default
+
     def generate(self, skill: Dict[str, Any]) -> str:
-        return f"""# {skill.get("name", "Unknown")}
+        return f"""# {self._get(skill, "name", "Unknown")}
 
-> **Version:** {skill.get("version", "1.0.0")}
+> **Version:** {self._get(skill, "version", "1.0.0")}
 
-{skill.get("description", "")}
+{self._get(skill, "description", "")}
 
 ## Overview
 
-{skill.get("body", "")}
+{self._get(skill, "body", "")}
 
 ---
 
