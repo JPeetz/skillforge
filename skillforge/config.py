@@ -38,4 +38,7 @@ class Config:
             setattr(self, key, value)
     
     def to_dict(self) -> Dict[str, Any]:
-        return {k: getattr(self, k) for k in ["storage_type", "storage_path", "log_level"]}
+        return {k: getattr(self, k) for k in [
+            "storage_type", "storage_path", "log_level",
+            "proxy_port", "proxy_upstream_url",
+        ]}

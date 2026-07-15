@@ -34,7 +34,7 @@ SkillForge implements a 4-layer architecture:
          (Local FS / S3 / Alibaba OSS)
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed layer descriptions.
+See [docs/architecture.md](docs/architecture.md) for detailed layer descriptions.
 
 ## Installation
 
